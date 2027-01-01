@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>تمرین دوم الگوریتم تکاملی</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+  <div class="page-wrapper">
+
+    <!-- بنر اصلی بنفش -->
+    <header class="hero-banner">
+      <div class="hero-right">
+        <div class="truck-badge">
+          <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.8"
+            stroke-linecap="round" stroke-linejoin="round">
+            <rect x="1" y="3" width="15" height="13" rx="2"></rect>
+            <polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon>
+            <circle cx="5.5" cy="18.5" r="2.5"></circle>
+            <circle cx="18.5" cy="18.5" r="2.5"></circle>
+          </svg>
+        </div>
+        <div>
+          <h1>مسئله فروشنده با 51 شهر</h1>
+        </div>
+      </div>
+
+      <div class="hero-left">
+        <div class="metric-card">
+          <div class="metric-top">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="#f59e0b" stroke="#d97706" stroke-width="1.6">
+              <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path>
+              <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path>
+              <path d="M4 22h16"></path>
+              <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path>
+              <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path>
+              <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path>
+            </svg>
+            <span>هزینه نهایی مسیر</span>
+          </div>
+          <strong>{{BEST_DISTANCE}}</strong>
+        </div>
+
+        <div class="metric-card">
+          <div class="metric-top">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6d28d9" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <polyline points="12 6 12 12 16 14"></polyline>
+            </svg>
+            <span>نسل‌های مورد نیاز</span>
+          </div>
+          <strong>{{GEN_COUNT}}</strong>
+        </div>
+      </div>
+    </header>
+
+    <!-- پنل تنظیمات و دکمه اجرا -->
+    <form class="control-bar" method="GET" action="/">
+      <div class="fields-group">
+        <div class="field">
+          <label for="pop">اندازه جمعیت:</label>
+          <input type="number" id="pop" name="pop" value="{{POP}}" min="50" max="1000">
+        </div>
+        <div class="field">
+          <label for="gen">حداکثر نسل:</label>
+          <input type="number" id="gen" name="gen" value="{{GEN}}" min="50" max="3000">
+        </div>
+        <div class="field">
+          <label for="pc">نرخ کراس‌اور (Pc):</label>
+          <input type="number" id="pc" name="pc" value="{{PC}}" step="0.05" min="0.1" max="1">
+        </div>
+        <div class="field">
+          <label for="pm">نرخ جهش (Pm):</label>
+          <input type="number" id="pm" name="pm" value="{{PM}}" step="0.02" min="0.01" max="1">
+        </div>
+      </div>
+
+      <button type="submit" class="run-btn">
+        <span>اجرای مجدد الگوریتم</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="#ffffff">
+          <polygon points="5 3 19 12 5 21 5 3"></polygon>
+        </svg>
+      </button>
+    </form>
+
+    <main class="boards">
+      <section class="card">
+        <div class="card-header">
+          <div class="card-title">
+            <span class="icon-badge">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5e2ca5" stroke-width="2.2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                <circle cx="12" cy="10" r="3"></circle>
+              </svg>
+            </span>
+          </div>
+
+          <div class="legend">
+            <span><i class="dot pink"></i> اولین شهر </span>
+            <span><i class="dot purple"></i> سایر شهرها</span>
+          </div>
+        </div>
+
+        <div class="svg-container">
+          {{MAP_SVG}}
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <div class="card-title">
+            <span class="icon-badge">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5e2ca5" stroke-width="2.2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline>
+                <polyline points="17 6 23 6 23 12"></polyline>
+              </svg>
+            </span>
+          </div>
+
+          <div class="best-pill">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="#f59e0b" stroke="#d97706" stroke-width="1.6">
+              <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path>
+              <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path>
+              <path d="M4 22h16"></path>
+              <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path>
+            </svg>
+            <span>بهترین حالت: <b>{{BEST_DISTANCE}}</b></span>
+          </div>
+        </div>
+
+        <div class="svg-container">
+          {{CHART_SVG}}
+        </div>
+      </section>
+    </main>
+
+    <section class="card route-card">
+      <div class="card-title" style="margin-bottom: 12px;">
+        <span class="icon-badge">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5e2ca5" stroke-width="2.2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="6" cy="19" r="3"></circle>
+            <path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"></path>
+            <circle cx="18" cy="5" r="3"></circle>
+          </svg>
+        </span>
+        <h2>ترتیب بازدید از شهرها در حالت بهینه</h2>
+      </div>
+      <div class="route-box">{{ROUTE_TEXT}}</div>
+    </section>
+
+  </div>
+
+</body>
+
+</html>

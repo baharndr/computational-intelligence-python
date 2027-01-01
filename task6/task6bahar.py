@@ -1,0 +1,290 @@
+import csv
+import tkinter as tk
+from tkinter import messagebox
+
+grid_size = 8
+cell_px = 42
+alpha = 0.001
+max_epochs = 200
+min_diff = 0.0001
+
+w = [0.0] * 64
+b = 0.0
+trained = False
+
+board = [[-1] * grid_size for _ in range(grid_size)]
+rects = [[None] * grid_size for _ in range(grid_size)]
+
+
+# UI helpers
+def draw_bg(canvas, width, height):
+    top = (226, 245, 232)
+    bot = (35, 105, 72)
+
+    for y in range(height):
+        t = y / height
+        r = int(top[0] + (bot[0] - top[0]) * t)
+        g = int(top[1] + (bot[1] - top[1]) * t)
+        bl = int(top[2] + (bot[2] - top[2]) * t)
+        canvas.create_line(0, y, width, y, fill=f"#{r:02x}{g:02x}{bl:02x}")
+
+
+def rounded_button(parent, text, command, bg, fg, font, height=38, radius=14):
+    btn = tk.Canvas(
+        parent,
+        height=height,
+        bg=parent.cget("bg"),
+        highlightthickness=0,
+        bd=0,
+        cursor="hand2"
+    )
+
+    def draw(event=None):
+        btn.delete("all")
+        width = btn.winfo_width()
+        h = btn.winfo_height()
+        if width < 2 or h < 2:
+            return
+
+        x2 = width - 1
+        y2 = h - 1
+        r = min(radius, x2 // 2, y2 // 2)
+        d = 2 * r
+
+        btn.create_oval(0, 0, d, d, fill=bg, outline=bg)
+        btn.create_oval(x2 - d, 0, x2, d, fill=bg, outline=bg)
+        btn.create_oval(0, y2 - d, d, y2, fill=bg, outline=bg)
+        btn.create_oval(x2 - d, y2 - d, x2, y2, fill=bg, outline=bg)
+        btn.create_rectangle(r, 0, x2 - r, y2, fill=bg, outline=bg)
+        btn.create_rectangle(0, r, x2, y2 - r, fill=bg, outline=bg)
+        btn.create_text(width / 2, h / 2, text=text, fill=fg, font=font)
+
+    btn.bind("<Configure>", draw)
+    btn.bind("<Button-1>", lambda e: command())
+    return btn
+
+
+# Adaline
+def read_data():
+    data = []
+    with open("hebb_x_o_dataset_400.csv", "r", encoding="utf-8-sig") as f:
+        reader = csv.DictReader(f)
+        for row in reader:
+            x = []
+            for i in range(1, 65):
+                x.append(int(row["p" + str(i)]))
+            y = int(row["label"])
+            data.append((x, y))
+    return data
+
+
+def calc_net(x):
+    s = b
+    for i in range(64):
+        s += w[i] * x[i]
+    return s
+
+
+def activate(net):
+    if net >= 0:
+        return 1
+    return -1
+
+
+def train():
+    global w, b, trained
+
+    data = read_data()
+    w = [0.0] * 64
+    b = 0.0
+    last_mse = 0.0
+
+    for ep in range(max_epochs):
+        err_sum = 0.0
+
+        for x, y in data:
+            net = calc_net(x)
+            err = y - net
+            err_sum += err * err
+
+            for i in range(64):
+                w[i] += alpha * err * x[i]
+            b += alpha * err
+
+        mse = err_sum / len(data)
+        if ep > 0 and abs(last_mse - mse) < min_diff:
+            break
+        last_mse = mse
+
+    correct = 0
+    for x, y in data:
+        if activate(calc_net(x)) == y:
+            correct += 1
+
+    acc = correct / len(data) * 100
+    trained = True
+
+    messagebox.showinfo(
+        "Done",
+        f"Epochs: {ep + 1}\nMSE: {mse:.4f}\nTrain acc: {acc:.2f}%"
+    )
+
+
+def update_board():
+    for r in range(grid_size):
+        for c in range(grid_size):
+            color = "#86efac" if board[r][c] == 1 else "#174b35"
+            grid_canvas.itemconfig(rects[r][c], fill=color)
+
+
+def on_click(event):
+    c = event.x // cell_px
+    r = event.y // cell_px
+    if 0 <= r < grid_size and 0 <= c < grid_size:
+        board[r][c] = -board[r][c]
+        update_board()
+
+
+def clear_board():
+    for r in range(grid_size):
+        for c in range(grid_size):
+            board[r][c] = -1
+    update_board()
+    result_label.config(text="Result: -", fg="#ffffff")
+    net_label.config(text="net = -")
+
+
+def predict():
+    if not trained:
+        messagebox.showwarning("Warning", "Train first.")
+        return
+
+    x = []
+    for r in range(grid_size):
+        for c in range(grid_size):
+            x.append(board[r][c])
+
+    net = calc_net(x)
+    out = activate(net)
+
+    if out == 1:
+        result_label.config(text="Result: X (+1)", fg="#86efac")
+    else:
+        result_label.config(text="Result: O (-1)", fg="#fcd34d")
+
+    net_label.config(text=f"net = {net:.2f}")
+
+
+# Window
+win = tk.Tk()
+win.title("Adaline X & O")
+win.geometry("780x490")
+win.resizable(False, False)
+
+bg_canvas = tk.Canvas(win, width=780, height=490, highlightthickness=0)
+bg_canvas.place(x=0, y=0)
+draw_bg(bg_canvas, 780, 490)
+
+left_panel = tk.Frame(
+    win,
+    bg="#f0fdf4",
+    padx=14,
+    pady=14,
+    highlightbackground="#bbf7d0",
+    highlightthickness=1
+)
+left_panel.place(x=22, y=28, width=370, height=430)
+
+grid_canvas = tk.Canvas(
+    left_panel,
+    width=grid_size * cell_px,
+    height=grid_size * cell_px,
+    bg="#174b35",
+    highlightthickness=1,
+    highlightbackground="#86efac"
+)
+grid_canvas.pack(expand=True)
+
+for r in range(grid_size):
+    for c in range(grid_size):
+        x1 = c * cell_px
+        y1 = r * cell_px
+        rects[r][c] = grid_canvas.create_rectangle(
+            x1, y1, x1 + cell_px, y1 + cell_px,
+            fill="#174b35",
+            outline="#4b8064"
+        )
+
+grid_canvas.bind("<Button-1>", on_click)
+
+right_panel = tk.Frame(
+    win,
+    bg="#145c40",
+    padx=18,
+    pady=18,
+    highlightbackground="#86efac",
+    highlightthickness=1
+)
+right_panel.place(x=412, y=28, width=345, height=430)
+
+tk.Label(
+    right_panel,
+    text="Adaline X / O",
+    bg="#145c40",
+    fg="#bbf7d0",
+    font=("Segoe UI", 15, "bold")
+).pack(pady=(8, 22))
+
+rounded_button(
+    right_panel,
+    text="Train",
+    command=train,
+    bg="#86efac",
+    fg="#14532d",
+    font=("Segoe UI", 10, "bold"),
+    height=38,
+    radius=16
+).pack(fill="x")
+
+rounded_button(
+    right_panel,
+    text="Test Pattern",
+    command=predict,
+    bg="#34d399",
+    fg="#064e3b",
+    font=("Segoe UI", 10, "bold"),
+    height=38,
+    radius=16
+).pack(fill="x", pady=(22, 0))
+
+result_label = tk.Label(
+    right_panel,
+    text="Result: -",
+    bg="#145c40",
+    fg="white",
+    font=("Segoe UI", 12, "bold"),
+    pady=18
+)
+result_label.pack(pady=(12, 0))
+
+net_label = tk.Label(
+    right_panel,
+    text="net = -",
+    bg="#145c40",
+    fg="#d1fae5",
+    font=("Consolas", 10)
+)
+net_label.pack(pady=(0, 20))
+
+rounded_button(
+    right_panel,
+    text="Clear",
+    command=clear_board,
+    bg="#dcfce7",
+    fg="#166534",
+    font=("Segoe UI", 9),
+    height=34,
+    radius=14
+).pack(side="bottom", fill="x")
+
+win.mainloop()
